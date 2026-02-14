@@ -1,6 +1,6 @@
 # Proportion Generator
 
-The proportion generator is a toy to randomly create recursive sections in a plane up to a certain depth.  
+The proportion generator is a tool to randomly create recursive sections in a plane up to a certain depth.  
 © 2018, SCHATZL Fine Furniture
 
 ---
