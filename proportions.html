@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="copyright" content="© 2018, SCHATZL Fine Furniture">
+    <title>SCHATZL - Proportionsgenerator</title>
+    <link rel="preconnect" href="https://rsms.me/">
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<style>
+:root {
+    font-family: Inter, sans-serif;
+    font-feature-settings: 'liga' 1, 'calt' 1;
+}
+@supports (font-variation-settings: normal) {
+    :root { font-family: InterVariable, sans-serif; }
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #fff;
+    padding: 10px;
+}
+
+/* ── Header row ── */
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    position: relative;
+    margin-bottom: 10px;
+}
+.logo {
+    display: flex;
+    align-items: center;
+}
+.logo img {
+    height: 28px;
+    width: auto;
+}
+.logo-text {
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+}
+
+/* ── Language toggle ── */
+.lang-toggle {
+    position: absolute;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.lang-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #aaa;
+    text-transform: uppercase;
+    user-select: none;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.lang-label.active { color: #000; }
+
+.switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    cursor: pointer;
+}
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch-track {
+    position: absolute;
+    inset: 0;
+    background: #ccc;
+    border-radius: 10px;
+    transition: background 0.2s;
+}
+.switch input:checked ~ .switch-track { background: #404040; }
+.switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    pointer-events: none;
+}
+.switch input:checked ~ .switch-thumb { transform: translateX(16px); }
+
+canvas {
+    background: white;
+    margin-top: 40px;
+}
+.controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 36px;
+    width: 100%;
+    max-width: 340px;
+}
+.slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+.slider-row label {
+    font-size: 13px;
+    min-width: 55px;
+}
+.slider-row input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    background: #ccc;
+    border-radius: 3px;
+    outline: none;
+}
+.slider-row input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    background: #ccc;
+    border-radius: 3px;
+}
+.slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #404040;
+    border-radius: 50%;
+    cursor: pointer;
+    margin-top: -7px;
+}
+.slider-row input[type="range"]::-moz-range-track {
+    height: 6px;
+    background: #ccc;
+    border-radius: 3px;
+}
+.slider-row input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: #404040;
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+}
+.slider-row input[type="range"]::-moz-range-progress {
+    background: #404040;
+    height: 6px;
+    border-radius: 3px;
+}
+.slider-row span {
+    font-size: 13px;
+    min-width: 24px;
+    text-align: center;
+}
+.dimension-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: 13px;
+}
+.dimension-row label {
+    min-width: 55px;
+}
+.dimension-row input[type="number"] {
+    width: 60px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    text-align: center;
+}
+.dimension-row input[type="number"]::-webkit-inner-spin-button,
+.dimension-row input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.dimension-row input[type="number"] {
+    -moz-appearance: textfield;
+}
+.dimension-row span {
+    color: #666;
+}
+.dimension-row .lock-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-width: 32px;
+}
+.dimension-row .lock-btn.active {
+    background: #333;
+    color: white;
+    border-color: #333;
+}
+.preset-row {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+}
+.preset-row button {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 12px;
+}
+.preset-row button.active {
+    background: #333;
+    color: white;
+    border-color: #333;
+}
+.button-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.interval-input {
+    width: 44px;
+    padding: 6px 4px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid #999;
+    border-radius: 0;
+    text-align: center;
+}
+.interval-input::-webkit-inner-spin-button,
+.interval-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.interval-input {
+    -moz-appearance: textfield;
+}
+button {
+    padding: 9px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    border: 1px solid #999;
+    background: white;
+    letter-spacing: 0.02em;
+    color: #000;
+    text-decoration: none;
+}
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+button.active {
+    background: #333;
+    color: white;
+    border-color: #333;
+}
+#toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 1000;
+}
+#toast.show { opacity: 1; }
+#toast.success { background: #404040; color: white; }
+#toast.error   { background: #c62828; color: white; }
+
+@media (min-width: 768px) and (pointer: fine) {
+    body { justify-content: center; }
+    .header-row {
+        position: fixed;
+        top: 20px;
+        left: 30px;
+        width: auto;
+        margin-bottom: 0;
+    }
+    .lang-toggle { position: fixed; top: 24px; right: 30px; }
+    .logo img  { height: 36px; }
+    .logo-text { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header-row">
+    <div class="logo">
+        <img src="https://schatzl.studio/logo.png" alt="SCHATZL"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <span class="logo-text" style="display:none;">SCHATZL</span>
+    </div>
+</div>
+
+<div class="lang-toggle">
+    <span class="lang-label active" id="labelDe">DE</span>
+    <label class="switch" title="Sprache wechseln / Switch language">
+        <input type="checkbox" id="langSwitch">
+        <span class="switch-track"></span>
+        <span class="switch-thumb"></span>
+    </label>
+    <span class="lang-label" id="labelEn">EN</span>
+</div>
+
+<canvas id="canvas"></canvas>
+<div class="controls">
+    <div class="preset-row">
+        <button id="presetGolden" onclick="setPreset('golden')">φ Golden</button>
+        <button id="presetSquare" onclick="setPreset('square')">1:1</button>
+        <button id="presetHalf"   onclick="setPreset('half')">1:2</button>
+    </div>
+    <div class="dimension-row">
+        <label data-i18n="labelFormat">Format</label>
+        <input type="number" id="widthInput" value="100" min="10" max="1000">
+        <span>×</span>
+        <input type="number" id="heightInput" value="162" min="10" max="1000">
+        <button class="lock-btn" id="lockBtn" onclick="toggleLock()">B</button>
+    </div>
+    <div class="slider-row">
+        <label data-i18n="labelDepth">Tiefe</label>
+        <input type="range" id="depthSlider" min="2" max="6" value="4">
+        <span id="depthValue">4</span>
+    </div>
+    <div class="slider-row">
+        <label data-i18n="labelLine">Linie</label>
+        <input type="range" id="lineSlider" min="1" max="6" value="3">
+        <span id="lineValue">3</span>
+    </div>
+    <div class="button-row">
+        <button onclick="exportPNG()">PNG</button>
+        <button onclick="exportSVG()">SVG</button>
+        <button id="backBtn" onclick="goBack()" data-i18n="btnBack">← Zurück</button>
+        <button onclick="generate()" data-i18n="btnNew">Neu</button>
+    </div>
+    <div class="button-row">
+        <input type="number" id="intervalInput" value="2" min="1" max="30" class="interval-input">
+        <button id="autoBtn" onclick="toggleAuto()">Auto</button>
+        <button onclick="mirrorH()" data-i18n="btnMirrorH">↔ Spiegeln</button>
+        <button onclick="mirrorV()" data-i18n="btnMirrorV">↕ Spiegeln</button>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/**
+ * SCHATZL Proportionsgenerator / Proportion Generator
+ *
+ * MIT License
+ * Copyright (c) 2018 SCHATZL Fine Furniture
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+ * SCHATZL FINE FURNITURE BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+ * OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+// ============================================================
+// Translations
+// ============================================================
+const TRANSLATIONS = {
+    de: {
+        title:        'SCHATZL - Proportionsgenerator',
+        labelFormat:  'Format',
+        labelDepth:   'Tiefe',
+        labelLine:    'Linie',
+        btnBack:      '← Zurück',
+        btnNew:       'Neu',
+        btnMirrorH:   '↔ Spiegeln',
+        btnMirrorV:   '↕ Spiegeln',
+        lockWidth:    'B',   // Breite
+        lockHeight:   'H',
+        toastSaved:   (f) => `Gespeichert: ${f}`,
+        toastDl:      (f) => `Download: ${f}`,
+        toastDirDeny: 'Ordnerzugriff verweigert',
+        toastSaveFail:(e) => `Fehler beim Speichern: ${e}`,
+        toastDlFail:  (e) => `Download fehlgeschlagen: ${e}`,
+        toastExpFail: (e) => `Export fehlgeschlagen: ${e}`,
+    },
+    en: {
+        title:        'SCHATZL - Proportion Generator',
+        labelFormat:  'Format',
+        labelDepth:   'Depth',
+        labelLine:    'Line',
+        btnBack:      '← Back',
+        btnNew:       'New',
+        btnMirrorH:   '↔ Mirror',
+        btnMirrorV:   '↕ Mirror',
+        lockWidth:    'W',
+        lockHeight:   'H',
+        toastSaved:   (f) => `Saved: ${f}`,
+        toastDl:      (f) => `Download: ${f}`,
+        toastDirDeny: 'Directory access denied',
+        toastSaveFail:(e) => `Save failed: ${e}`,
+        toastDlFail:  (e) => `Download failed: ${e}`,
+        toastExpFail: (e) => `Export failed: ${e}`,
+    },
+};
+
+// ============================================================
+// State
+// ============================================================
+let lang = 'de';
+let T = TRANSLATIONS.de;
+
+const canvas       = document.getElementById('canvas');
+const ctx          = canvas.getContext('2d');
+const backBtn      = document.getElementById('backBtn');
+const autoBtn      = document.getElementById('autoBtn');
+const depthSlider  = document.getElementById('depthSlider');
+const depthValue   = document.getElementById('depthValue');
+const widthInput   = document.getElementById('widthInput');
+const heightInput  = document.getElementById('heightInput');
+const lineSlider   = document.getElementById('lineSlider');
+const lineValue    = document.getElementById('lineValue');
+const intervalInput= document.getElementById('intervalInput');
+const presetGolden = document.getElementById('presetGolden');
+const presetSquare = document.getElementById('presetSquare');
+const presetHalf   = document.getElementById('presetHalf');
+const lockBtn      = document.getElementById('lockBtn');
+const toast        = document.getElementById('toast');
+
+const PHI = 1.618033988749895;
+const EXPORT_MIN_SIZE = 2048;
+
+let baseWidth = 100;
+let baseHeight = 162;
+let maxDepth = 4;
+let lineWidth = 3;
+let currentPreset = 'golden';
+let lockMode = 'width'; // 'width' or 'height'
+let history = [];
+let currentState = null;
+let autoMode = false;
+let autoInterval = null;
+let intervalSeconds = 2;
+let currentRects = [];
+let saveDirHandle = null;
+let canvasWidth = 0;
+let canvasHeight = 0;
+
+const isDesktop = window.matchMedia('(min-width: 768px) and (pointer: fine)').matches;
+
+// ============================================================
+// i18n
+// ============================================================
+function applyLang() {
+    T = TRANSLATIONS[lang];
+    document.documentElement.lang = lang;
+    document.title = T.title;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (T[key] !== undefined) el.textContent = T[key];
+    });
+
+    // Lock button label depends on current mode too
+    lockBtn.textContent = lockMode === 'width' ? T.lockWidth : T.lockHeight;
+
+    document.getElementById('labelDe').classList.toggle('active', lang === 'de');
+    document.getElementById('labelEn').classList.toggle('active', lang === 'en');
+}
+
+document.getElementById('langSwitch').addEventListener('change', function () {
+    lang = this.checked ? 'en' : 'de';
+    applyLang();
+});
+document.getElementById('labelDe').addEventListener('click', () => {
+    lang = 'de';
+    document.getElementById('langSwitch').checked = false;
+    applyLang();
+});
+document.getElementById('labelEn').addEventListener('click', () => {
+    lang = 'en';
+    document.getElementById('langSwitch').checked = true;
+    applyLang();
+});
+
+// ============================================================
+// Toast
+// ============================================================
+function showToast(message, type = 'success') {
+    toast.textContent = message;
+    toast.className = `show ${type}`;
+    setTimeout(() => toast.className = '', 3000);
+}
+
+// ============================================================
+// Presets & Format
+// ============================================================
+function setPreset(preset) {
+    currentPreset = preset;
+    if (preset === 'golden') {
+        if (lockMode === 'width') baseHeight = Math.round(baseWidth * PHI);
+        else                      baseWidth  = Math.round(baseHeight / PHI);
+    } else if (preset === 'square') {
+        if (lockMode === 'width') baseHeight = baseWidth;
+        else                      baseWidth  = baseHeight;
+    } else if (preset === 'half') {
+        if (lockMode === 'width') baseHeight = baseWidth * 2;
+        else                      baseWidth  = Math.round(baseHeight / 2);
+    }
+    widthInput.value  = baseWidth;
+    heightInput.value = baseHeight;
+    updatePresetButtons();
+    resizeCanvas();
+}
+
+function toggleLock() {
+    lockMode = lockMode === 'width' ? 'height' : 'width';
+    lockBtn.textContent = lockMode === 'width' ? T.lockWidth : T.lockHeight;
+    lockBtn.classList.toggle('active', lockMode === 'height');
+}
+
+function updatePresetButtons() {
+    presetGolden.classList.toggle('active', currentPreset === 'golden');
+    presetSquare.classList.toggle('active', currentPreset === 'square');
+    presetHalf.classList.toggle('active',   currentPreset === 'half');
+}
+
+function checkPreset() {
+    const ratio = baseWidth / baseHeight;
+    if      (Math.abs(ratio - 1) < 0.01)                                        currentPreset = 'square';
+    else if (Math.abs(ratio - 1/PHI) < 0.01 || Math.abs(ratio - PHI) < 0.01)   currentPreset = 'golden';
+    else if (Math.abs(ratio - 0.5) < 0.01  || Math.abs(ratio - 2) < 0.01)      currentPreset = 'half';
+    else                                                                          currentPreset = null;
+    updatePresetButtons();
+}
+
+// ============================================================
+// State management
+// ============================================================
+function createState(seed) {
+    return { seed, depth: maxDepth, baseWidth, baseHeight, lineWidth };
+}
+
+function applyState(state) {
+    maxDepth   = state.depth;
+    baseWidth  = state.baseWidth;
+    baseHeight = state.baseHeight;
+    lineWidth  = state.lineWidth;
+
+    depthSlider.value    = maxDepth;
+    depthValue.textContent = maxDepth;
+    widthInput.value     = baseWidth;
+    heightInput.value    = baseHeight;
+    lineSlider.value     = lineWidth;
+    lineValue.textContent  = lineWidth;
+
+    checkPreset();
+    resizeCanvas();
+}
+
+// ============================================================
+// Slider / input listeners
+// ============================================================
+depthSlider.addEventListener('input', () => {
+    maxDepth = parseInt(depthSlider.value);
+    depthValue.textContent = maxDepth;
+});
+
+widthInput.addEventListener('input', () => {
+    baseWidth = parseInt(widthInput.value) || 100;
+    checkPreset();
+    resizeCanvas();
+});
+
+heightInput.addEventListener('input', () => {
+    baseHeight = parseInt(heightInput.value) || 100;
+    checkPreset();
+    resizeCanvas();
+});
+
+lineSlider.addEventListener('input', () => {
+    lineWidth = parseInt(lineSlider.value);
+    lineValue.textContent = lineWidth;
+    if (currentRects.length > 0) drawRects(lineWidth);
+});
+
+intervalInput.addEventListener('input', () => {
+    intervalSeconds = parseInt(intervalInput.value) || 2;
+    if (autoMode) { stopAuto(); startAuto(); }
+});
+
+// ============================================================
+// Canvas & rendering
+// ============================================================
+function resizeCanvas() {
+    const maxW = window.innerWidth - (isDesktop ? 80 : 20);
+    const maxH = isDesktop ? window.innerHeight - 340 : window.innerHeight * 0.38;
+    const aspectRatio = baseWidth / baseHeight;
+    let w, h;
+    if (maxW / maxH > aspectRatio) { h = maxH; w = h * aspectRatio; }
+    else                           { w = maxW; h = w / aspectRatio; }
+
+    canvasWidth  = Math.floor(w);
+    canvasHeight = Math.floor(h);
+    canvas.width  = canvasWidth;
+    canvas.height = canvasHeight;
+
+    if (currentState !== null) drawWithCurrentSettings();
+    else                       generate();
+}
+
+function drawWithCurrentSettings() {
+    random = mulberry32(currentState.seed);
+    currentRects = [];
+    const margin = Math.min(canvasWidth, canvasHeight) * 0.04;
+    divideWithDepth(margin, margin, canvasWidth - 2*margin, canvasHeight - 2*margin, 0, maxDepth);
+    drawRects(lineWidth);
+}
+
+function mulberry32(a) {
+    return function() {
+        var t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+}
+
+let random;
+
+function generate() {
+    const seed = Date.now() ^ Math.floor(Math.random() * 1000000);
+    if (currentState !== null) {
+        history.push({...currentState});
+        if (history.length > 10) history.shift();
+    }
+    currentState = createState(seed);
+    drawWithState(currentState);
+    updateBackBtn();
+}
+
+function drawWithState(state) {
+    random = mulberry32(state.seed);
+    currentRects = [];
+    const margin = Math.min(canvasWidth, canvasHeight) * 0.04;
+    divideWithDepth(margin, margin, canvasWidth - 2*margin, canvasHeight - 2*margin, 0, state.depth);
+    drawRects(state.lineWidth);
+}
+
+function drawRects(lw) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'black';
+    ctx.lineWidth = lw;
+    currentRects.forEach(r => ctx.strokeRect(r.x, r.y, r.w, r.h));
+}
+
+function mirrorH() {
+    currentRects = currentRects.map(r => ({ x: canvasWidth - r.x - r.w, y: r.y, w: r.w, h: r.h }));
+    drawRects(lineWidth);
+}
+
+function mirrorV() {
+    currentRects = currentRects.map(r => ({ x: r.x, y: canvasHeight - r.y - r.h, w: r.w, h: r.h }));
+    drawRects(lineWidth);
+}
+
+function goBack() {
+    if (history.length === 0) return;
+    currentState = history.pop();
+    applyState(currentState);
+    updateBackBtn();
+}
+
+function updateBackBtn() {
+    backBtn.disabled = history.length === 0;
+}
+
+// ============================================================
+// Auto mode
+// ============================================================
+function toggleAuto() { autoMode ? stopAuto() : startAuto(); }
+
+function startAuto() {
+    autoMode = true;
+    autoBtn.classList.add('active');
+    autoInterval = setInterval(generate, intervalSeconds * 1000);
+}
+
+function stopAuto() {
+    autoMode = false;
+    autoBtn.classList.remove('active');
+    if (autoInterval) { clearInterval(autoInterval); autoInterval = null; }
+}
+
+// ============================================================
+// Subdivision algorithm
+// ============================================================
+function divideWithDepth(x, y, w, h, depth, maxD) {
+    if (depth >= maxD || w < 10 || h < 10) {
+        currentRects.push({x, y, w, h});
+        return;
+    }
+    if (random() < 0.12) { divideWithDepth(x, y, w, h, depth + 1, maxD); return; }
+
+    const ratio = w / h;
+    let horizontal;
+    if      (ratio > 1.3)  horizontal = random() < 0.8;
+    else if (ratio < 0.77) horizontal = random() < 0.2;
+    else                   horizontal = random() < 0.5;
+
+    const golden = random() < 0.65;
+
+    if (horizontal) {
+        const split = golden ? (random() < 0.5 ? w / PHI : w - w / PHI) : w / 2;
+        divideWithDepth(x, y, split, h, depth + 1, maxD);
+        divideWithDepth(x + split, y, w - split, h, depth + 1, maxD);
+    } else {
+        const split = golden ? (random() < 0.5 ? h / PHI : h - h / PHI) : h / 2;
+        divideWithDepth(x, y, w, split, depth + 1, maxD);
+        divideWithDepth(x, y + split, w, h - split, depth + 1, maxD);
+    }
+}
+
+// ============================================================
+// Export
+// ============================================================
+function getTimestamp() {
+    const n = new Date();
+    const pad = v => String(v).padStart(2, '0');
+    return `${n.getFullYear()}${pad(n.getMonth()+1)}${pad(n.getDate())}-${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}`;
+}
+
+async function selectDirectory() {
+    try {
+        saveDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        return true;
+    } catch (e) {
+        if (e.name !== 'AbortError') showToast(T.toastDirDeny, 'error');
+        return false;
+    }
+}
+
+async function saveToDirectory(filename, blob) {
+    try {
+        const fh = await saveDirHandle.getFileHandle(filename, { create: true });
+        const wr = await fh.createWritable();
+        await wr.write(blob);
+        await wr.close();
+        showToast(T.toastSaved(filename), 'success');
+        return true;
+    } catch (e) {
+        showToast(T.toastSaveFail(e.message), 'error');
+        return false;
+    }
+}
+
+async function fallbackDownload(filename, blob) {
+    try {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 100);
+        showToast(T.toastDl(filename), 'success');
+    } catch (e) {
+        showToast(T.toastDlFail(e.message), 'error');
+    }
+}
+
+async function exportPNG() {
+    const filename = `${getTimestamp()}-proportion-gen.png`;
+    try {
+        const scale = EXPORT_MIN_SIZE / Math.min(canvasWidth, canvasHeight);
+        const ew = Math.round(canvasWidth * scale);
+        const eh = Math.round(canvasHeight * scale);
+        const elw = Math.round(lineWidth * scale);
+
+        const ec = document.createElement('canvas');
+        ec.width = ew; ec.height = eh;
+        const ectx = ec.getContext('2d');
+        ectx.fillStyle = 'white';
+        ectx.fillRect(0, 0, ew, eh);
+        ectx.strokeStyle = 'black';
+        ectx.lineWidth = elw;
+        currentRects.forEach(r => ectx.strokeRect(r.x*scale, r.y*scale, r.w*scale, r.h*scale));
+
+        const blob = await new Promise(res => ec.toBlob(res, 'image/png'));
+        if (window.showDirectoryPicker) {
+            if (!saveDirHandle && !await selectDirectory()) return;
+            await saveToDirectory(filename, blob);
+        } else {
+            await fallbackDownload(filename, blob);
+        }
+    } catch (e) { showToast(T.toastExpFail(e.message), 'error'); }
+}
+
+async function exportSVG() {
+    const filename = `${getTimestamp()}-proportion-gen.svg`;
+    try {
+        const scale = EXPORT_MIN_SIZE / Math.min(canvasWidth, canvasHeight);
+        const ew  = Math.round(canvasWidth * scale);
+        const eh  = Math.round(canvasHeight * scale);
+        const elw = Math.round(lineWidth * scale);
+        const ns  = 'http://www.w3.org/2000/svg';
+
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', ew);
+        svg.setAttribute('height', eh);
+        svg.setAttribute('viewBox', `0 0 ${ew} ${eh}`);
+        svg.setAttribute('xmlns', ns);
+
+        const bg = document.createElementNS(ns, 'rect');
+        bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%');
+        bg.setAttribute('fill', 'white');
+        svg.appendChild(bg);
+
+        currentRects.forEach(r => {
+            const rect = document.createElementNS(ns, 'rect');
+            rect.setAttribute('x', r.x * scale);
+            rect.setAttribute('y', r.y * scale);
+            rect.setAttribute('width',  r.w * scale);
+            rect.setAttribute('height', r.h * scale);
+            rect.setAttribute('fill', 'none');
+            rect.setAttribute('stroke', 'black');
+            rect.setAttribute('stroke-width', elw);
+            svg.appendChild(rect);
+        });
+
+        const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
+        if (window.showDirectoryPicker) {
+            if (!saveDirHandle && !await selectDirectory()) return;
+            await saveToDirectory(filename, blob);
+        } else {
+            await fallbackDownload(filename, blob);
+        }
+    } catch (e) { showToast(T.toastExpFail(e.message), 'error'); }
+}
+
+// ============================================================
+// Init
+// ============================================================
+window.addEventListener('resize', resizeCanvas);
+applyLang();       // sets T, updates all labels, default = 'de'
+updatePresetButtons();
+resizeCanvas();
+updateBackBtn();
+</script>
+
+</body>
+</html>
